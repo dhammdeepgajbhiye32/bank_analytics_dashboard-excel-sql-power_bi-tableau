@@ -1,343 +1,301 @@
-# 🏦 Bank Analytics — End-to-End Data Analytics Project
-
-An end-to-end banking analytics project that transforms loan data into actionable business insights using **Excel, SQL/MySQL, and Power BI**.
-
-The project follows a practical analytics pipeline:
-
-**Raw Data → Excel Cleaning & Preparation → SQL Analysis → Power BI Dashboards → Business Insights**
-
----
+# 🏦 Bank Analytics Dashboard - Excel | SQL | Power BI
 
 ## 📌 Project Overview
 
-The objective of this project is to analyze banking and loan data across portfolio performance, funding, collections, interest, branches, geography, products, customer segments, loan status, and risk indicators.
+This project presents a complete **Bank Analytics Dashboard** built through an **end-to-end analyst workflow** — raw banking data was cleaned and structured in **Microsoft Excel**, analyzed using **SQL (MySQL)** to answer targeted business questions, and then visualized as interactive dashboards in **Power BI**.
 
-The main analytics workbook contains **65,535 loan records** and a **56-column Bank Data Analytics** structure.
+The project covers two related datasets carried through the same pipeline:
+- A **Loan Portfolio** dataset (65,535 loan accounts)
+- A **Debit & Credit Transactions** dataset (100,000 transactions)
 
-### Key verified KPIs
+The analysis tracks overall **banking performance** by examining:
+- Loan Funding, Collections & Interest
+- Branch-wise & State-wise Performance
+- Product Group & Grade-wise Loan Distribution
+- Default & Delinquency Risk
+- Customer Segmentation (Age Group, Religion, Verification Status)
+- Disbursement Trends
+- Credit vs. Debit Transaction Balance
 
-| KPI | Value |
+The objective of this project is to transform raw banking transactional data into **actionable insights** that help credit, operations, and leadership teams understand **where lending risk sits and how healthy transaction activity is** across the business.
+
+---
+
+## 💼 Business Problem
+
+Banks and lending institutions generate large volumes of loan and transaction data, but without proper analysis it becomes difficult to:
+
+- Track **default and delinquency rates** across the loan portfolio.
+- Identify which **branches, states, and products** drive loan volume and revenue.
+- Understand **verification gaps** and their risk implications.
+- Monitor **digital transaction health** (credit vs. debit balance) alongside lending risk.
+- Compare banking performance **consistently across reporting tools**.
+
+This project builds a reusable, three-tool analysis pipeline so stakeholders can monitor **key portfolio and transaction metrics** and identify the drivers behind risk and revenue.
+
+---
+
+## Table of Contents
+
+- [Project Overview](#-project-overview)
+- [Business Problem](#-business-problem)
+- [Objectives](#-objectives)
+- [Project Workflow](#-project-workflow)
+- [Dashboard Features](#-dashboard-features)
+- [Key KPIs](#-key-kpis)
+- [Dashboard Images](#-dashboard-images)
+- [SQL Business Analysis](#️-sql-business-analysis)
+- [Key Insights](#-key-insights)
+- [Business Recommendations](#-business-recommendations)
+- [Dataset Information](#-dataset-information)
+- [Tools & Technologies](#️-tools--technologies)
+- [Data Cleaning & Preparation](#-data-cleaning--preparation)
+- [Project Impact](#-project-impact)
+- [Project Structure](#-project-structure)
+- [How to Use](#️-how-to-use)
+- [Author & Contact](#-author--contact)
+
+---
+
+## 🎯 Objectives
+
+- Analyze overall **loan funding, collection, and interest performance**
+- Identify **branch, state, religion, and product-group** patterns in loan volume
+- Understand **default and delinquency rates** and what drives them
+- Analyze **verification status gaps** across the loan portfolio
+- Track **month-over-month disbursement trends**
+- Assess **credit vs. debit transaction balance** across the banking network
+- Build the analysis as an interactive dashboard in **Power BI**
+
+---
+
+## 🔄 Project Workflow
+
+1. Data Collection (loan extract + transaction extract)
+2. Data Cleaning & Preparation (Excel)
+3. KPI & Pivot Table Development (Excel)
+4. Business Analysis (SQL)
+5. Time-Series & Risk Analysis (SQL)
+6. Dashboard Development (Power BI)
+7. Business Insight Generation
+8. Final Reporting
+
+---
+
+## 📌 Dashboard Features
+
+- ✅ Interactive **Excel Dashboard** (PivotTables, PivotCharts, Slicers, KPI Cards)
+- ✅ **30-question SQL analysis layer** (MySQL) — 18 on loans, 12 on transactions
+- ✅ **Power BI** — three report pages across two dashboard files: KPI cards, bar/pie/column charts, treemap, combo chart, donut, pivot table
+- ✅ Cross-filtering **Slicers & Filters** on every platform
+- ✅ Branch, State, Product, and Risk-level drill-down
+- ✅ Consistent KPIs validated across Excel, SQL, and Power BI
+
+---
+
+## 📊 Key KPIs
+
+- Total Loan Accounts           = **65,535**
+- Total Funded Amount           = **₹732.70M**
+- Total Amount Collection       = **₹814.90M**
+- Total Interest Amount         = **₹155.29M**
+- Default Rate                  = **1.56%** (1,020 accounts)
+- Delinquency Rate              = **10.84%**
+- Total Transactions            = **100,000**
+- Credit-to-Debit Ratio         = **1.002** (₹127.60M credit vs. ₹127.29M debit)
+
+---
+
+## 📸 Dashboard Images
+
+### Excel Dashboard
+![Excel Dashboard](images/Excel_Dashboard.png)
+- Interactive overview of **funding, collections, interest, and loan counts**, filterable by branch, state, and product group.
+
+### Power BI Dashboard
+![Power BI Dashboard](images/PowerBI_Dashboard.png)
+- Three-page report combining **KPI cards, loan portfolio performance charts, banking operations breakdowns, and a debit/credit transaction view** for drill-down analysis.
+
+---
+
+## 🗄️ SQL Business Analysis
+
+30 business questions were answered directly against the cleaned data using MySQL (`bank_analysis.sql` and `Debit_and_credit_analysis.sql`):
+
+### Loan Portfolio (`bank_analysis.sql`) — 18 Questions
+
+| # | Business Question |
 |---|---|
-| Total Funded Amount | ₹732.70M |
-| Total Amount Collection | ₹814.90M |
-| Total Interest Amount | ₹155.29M |
-| Total Issued Loans | 65.5K |
+| 1 | Total loan (approved) amount |
+| 2 | Total loan funded amount |
+| 3 | Total number of loans |
+| 4 | Total collection amount |
+| 5 | Total interest amount |
+| 6 | Branch-wise interest, fees & revenue |
+| 7 | State-wise loan volume |
+| 8 | Religion-wise loan volume |
+| 9 | Product group-wise loan volume |
+| 10 | Month-over-month disbursement trend |
+| 11 | Grade-wise loan count |
+| 12 | Count of default loans |
+| 13 | Count of delinquent clients |
+| 14 | Delinquency rate |
+| 15 | Default rate |
+| 16 | Loan status-wise breakdown |
+| 17 | Age-group-wise loan distribution |
+| 18 | Non-verified loan accounts |
 
-> KPI values are taken from the supplied project workbook. Display formatting may vary slightly from the underlying values.
+### Debit & Credit (`Debit_and_credit_analysis.sql`) — 12 Questions
 
----
-
-## 🛠️ Tech Stack
-
-- **Microsoft Excel** — data cleaning, preparation, validation, exploratory analysis, pivot-style summaries
-- **SQL / MySQL** — database loading, business-question analysis, aggregations, CTEs, window functions, KPI calculations
-- **Power BI** — interactive dashboards, KPI cards, slicers, trends, categorical analysis and decision support
-- **GitHub** — project documentation and portfolio presentation
-
----
-
-## 🔄 End-to-End Pipeline
-
-```text
-                 ┌─────────────────────┐
-                 │     Source Data     │
-                 │   Banking / Loans   │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │    Excel Layer      │
-                 │ Clean + Validate +  │
-                 │ Prepare + Explore   │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │     SQL Layer       │
-                 │ Load Data + Answer  │
-                 │ Business Questions  │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │   Power BI Layer    │
-                 │ Model + Visualize + │
-                 │ Interact + Monitor  │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │ Business Insights   │
-                 │ KPIs + Trends +     │
-                 │ Risk + Segments     │
-                 └─────────────────────┘
-```
+| # | Business Question |
+|---|---|
+| 1 | Total credit amount |
+| 2 | Total debit amount |
+| 3 | Credit-to-debit ratio |
+| 4 | Net transaction amount |
+| 5 | Account activity ratio |
+| 6 | Transactions per month |
+| 7 | Total transaction amount by branch |
+| 8 | Total transaction amount by bank |
+| 9 | Transaction method distribution |
+| 10 | Branch-wise month-over-month growth |
+| 11 | High-risk transaction flag |
+| 12 | Suspicious transaction frequency |
 
 ---
 
-## 1. 📊 Excel — Data Cleaning & Preparation
+## 📈 Key Insights
 
-The Excel workbook acts as the preparation and exploratory analysis layer.
+### 📌 Portfolio Risk
+- The loan portfolio carries a **1.56% default rate** (1,020 of 65,535 accounts) and a **10.84% delinquency rate** — both manageable at the aggregate level but worth monitoring by segment.
 
-The main **Bank Data Analytics** sheet contains 65,535 records with fields covering:
+### 📌 Branch & Geographic Performance
+- **Uttar Pradesh** is the top state by loan value (₹135.4M), followed by **Punjab** (₹115.9M) and **Bihar** (₹93.3M).
+- **Mathura** is the top-revenue branch at ₹26.6M in total payments received.
 
-- Account and client information
-- Bank and branch information
-- State, city and region
-- Demographic attributes
-- Loan status and verification status
-- Product and purpose information
-- Disbursement dates
-- Loan amount and funded amount
-- Interest, fees and payment fields
-- Default and delinquency indicators
+### 📌 Customer Segmentation
+- Borrowers aged **26–45** make up roughly **68%** of all loans (23,592 in the 26–35 band and 20,648 in the 36–45 band), making this the core segment for both revenue and risk monitoring.
 
-The workbook also contains analysis-oriented sheets for KPI and dimensional analysis.
+### 📌 Verification Gap
+- About **65%** of accounts are marked "Not Available" or "Not Verified" on verification status, versus only 35% fully or source-verified — a documentation risk worth flagging to underwriting.
 
-### Excel work performed
+### 📌 Product & Term Concentration
+- The **XLG** product group accounts for ₹642.7M of the ₹732.7M total loan amount (about **88%**), making it by far the dominant lending product.
+- **36-month terms** dominate the portfolio (45,844 of 65,535 accounts, ~70%), with 60-month terms making up the remainder.
 
-- Prepared the banking dataset for analysis
-- Reviewed and organized analytical fields
-- Used calculated/derived fields for time-based reporting
-- Built supporting summaries for KPIs and business dimensions
-- Structured analysis around branch, state, religion, product, grade, age, loan status, maturity, verification, default and delinquency
+### 📌 Transaction Health
+- Digital transactions are nearly balanced: **₹127.60M in credit vs. ₹127.29M in debit**, a credit-to-debit ratio of 1.002 and a net surplus of just ₹318K on ₹254.9M in total flow — indicating healthy, non-skewed transaction activity.
 
 ---
 
-## 2. 🧮 Excel — Exploratory Analysis
+## 🚀 Business Recommendations
 
-The workbook includes supporting analysis for:
-
-- Branch-wise Performance
-- State-wise Loan
-- Religion-wise Loan
-- Product Group-wise Loan
-- Disbursement Trend
-- Grade-wise Loan
-- Default Loan Count
-- Delinquent Client Count
-- Delinquent Loan Rate
-- Default Loan Rate
-- Loan Status-wise Loan
-- Age Group-wise Loan
-- No Verified Loans
-- Loan Maturity
-
-This layer helped identify the key questions that were later formalized and answered in SQL.
+- Prioritize **verification follow-up** for the ~65% of accounts marked "Not Available" or "Not Verified" to close the documentation risk gap.
+- Monitor **delinquency and default trends by branch and state** rather than at the aggregate level alone, since risk concentration can hide inside strong overall numbers.
+- Review **product concentration risk**, given that the XLG product group represents 88% of total loan value.
+- Use the **age 26–45 segment** as the primary focus for both retention and risk-based product design.
+- Continue **monthly disbursement trend monitoring** using the LEAD()-based SQL analysis to catch funding slowdowns early.
+- Track **credit-to-debit ratio** monthly as an early-warning signal for shifts in transaction behavior.
 
 ---
 
-## 3. 🗄️ SQL — Database Loading
+## 📂 Dataset Information
 
-The SQL workflow creates a structured table named `bank_db` and loads the banking CSV data into MySQL.
+The project uses two related banking datasets, cleaned and loaded independently:
 
-The schema includes analytical fields such as:
+**Loan Portfolio Dataset** — 65,535 records across 56 fields, including:
+- Account and Client Information
+- Bank, Branch, State, and City
+- Demographic Attributes (Age, Caste, Religion, Gender)
+- Loan Status and Verification Status
+- Product, Grade, and Purpose Category
+- Disbursement Dates
+- Loan Amount, Funded Amount, Interest, Fees, and Payment Fields
+- Default and Delinquency Indicators
 
-```sql
-account_id
-client_id
-loan_amount
-funded_amount
-disbursement_date
-int_rate
-total_pymnt
-total_fees
-total_rrec_int
-loan_status
-is_default_loan
-is_delinquent_loan
-```
-
-The project also includes SQL for loading the CSV dataset with:
-
-- `LOAD DATA LOCAL INFILE`
-- CSV field mapping
-- Data type definitions
-- Table creation
+**Debit & Credit Transactions Dataset** — 100,000 records, including:
+- Customer ID, Name, and Account Number
+- Transaction Date, Type, Amount, and Running Balance
+- Branch, Transaction Method, Currency, and Bank Name
 
 ---
 
-## 4. 🔎 SQL — Business Question Analysis
+## 🛠️ Tools & Technologies
 
-The SQL analysis answers business questions such as:
-
-### Portfolio KPIs
-- Total approved / loan amount
-- Total funded amount
-- Total number of loans
-- Total collection amount
-- Total interest amount
-
-### Performance
-- Branch-wise interest, fees and revenue
-- State-wise loan volume
-- Religion-wise loan volume
-- Product group-wise loans
-- Grade-wise loans
-- Loan-status analysis
-- Loan maturity analysis
-
-### Risk
-- Default loan count
-- Delinquent client count
-- Delinquency rate
-- Default rate
-- Verification-status analysis
-
-### Customer segmentation
-- Age-group-wise loan analysis
+- **Microsoft Excel** — PivotTables, PivotCharts, Slicers, KPI Cards
+- **MySQL** — LOAD DATA INFILE, Joins, GROUP BY Aggregation, CASE Logic, CTEs, LEAD()/LAG() Window Functions
+- **Power BI** — Data Modeling, KPI Cards, Multi-Visual Reporting, Cross-Filtering Slicers, Page Navigation
 
 ---
 
-## 5. 📈 SQL — Time-Series Analysis
+## 🧹 Data Cleaning & Preparation
 
-A monthly disbursement analysis was created using a **CTE** and the `LEAD()` window function.
+The following **data cleaning & preparation** steps were performed in Excel before analysis:
 
-The analysis compares the current month's loan amount with the following month and calculates the percentage difference.
-
-Example pattern:
-
-```sql
-WITH monthly_disbursement AS (
-    SELECT
-        YEAR(disbursement_date) AS year,
-        MONTH(disbursement_date) AS month_number,
-        MONTHNAME(disbursement_date) AS month_name,
-        SUM(loan_amount) AS current_amount
-    FROM bank_db
-    GROUP BY year, month_number, month_name
-)
-SELECT
-    year,
-    month_number,
-    month_name,
-    current_amount,
-    LEAD(current_amount)
-        OVER (ORDER BY year, month_number, month_name) AS next_month_amount
-FROM monthly_disbursement;
-```
-
-This supports trend analysis and period-over-period comparison.
+- Validated and structured the 56-field loan export and 12-field transaction export into clean tabular sheets
+- Built a **24-sheet workbook** separating raw data, KPI summaries, dimensional pivot tables, slicers, and dashboards for both datasets
+- Built **PivotTables & PivotCharts** for every recurring metric — branch performance, state/religion/product breakdowns, disbursement trend, grade, default/delinquency counts, age group, verification status, and loan maturity
+- Computed headline **KPIs** directly from PivotTable aggregates (funded amount, collections, interest, loan count, credit/debit totals)
+- Added **Slicers** on both dashboard canvases so every KPI card and chart filters together interactively
+- Kept the Excel PivotTable numbers as the reference baseline that the SQL queries and Power BI visuals were later checked against
 
 ---
 
-## 6. 📊 Power BI — Dashboard Layer
+## 💡 Project Impact
 
-The final reporting layer was developed in Power BI.
-
-The supplied project contains two Power BI dashboard files:
-
-- **Banking Analytics Dashboard**
-- **Debit & Credit Analysis Dashboard**
-
-The dashboard layer is designed to turn the analysis into an interactive reporting experience.
-
-### Dashboard concepts
-
-- KPI cards
-- Interactive slicers
-- Trend analysis
-- Geographic and branch analysis
-- Product and grade analysis
-- Loan status analysis
-- Risk indicators
-- Customer segmentation
-- Financial performance views
+- Delivered a **validated, single source of truth** for loan and transaction metrics across Excel, SQL, and Power BI.
+- Demonstrated the ability to take a project from **raw data cleaning through SQL analysis to multi-dashboard delivery** across two related datasets.
+- Simplified a 65,535-row loan portfolio and a 100,000-row transaction ledger into **clear, interactive insights** for credit and operations stakeholders.
+- Showcased practical skills in **Excel, SQL, and Power BI** within a single, consistent analytical workflow.
 
 ---
 
-## 7. 💡 Key Business Areas Covered
-
-The complete pipeline enables analysis across five major areas:
-
-### Financial Performance
-Funding, collections, interest and fees.
-
-### Portfolio Volume
-Loan counts across branches, states, products and segments.
-
-### Risk Monitoring
-Default, delinquency and verification status.
-
-### Customer Segmentation
-Age group, religion and other customer attributes available in the dataset.
-
-### Trend Monitoring
-Monthly disbursement patterns and period-over-period movement.
-
----
-
-## 📁 Project Files
+## 📂 Project Structure
 
 ```bash
-Bank_Analytics_Dashbaord-excel-sql-power_bi
+Bank_Analytics_Dashboard/
 │
 ├── Readme.md
 ├── .gitignore
-├── bank_analytics_report_file.pdf
+├── Bank_Analytics_Project_Report.pdf
 │
-├── data/                                                                                      # Excel Dataset & Cleaning Workbook
-│   ├── Bank_Analytics.xlsx
-│   └── Debit_and_credit_Dataset.xlsx
-│       
-├── SQL_Script/                                                                                # SQL Business Analysis
-│        ├── bank_analysis.sql
-│        └── Debit_and_credit_analysis.sql
-│                   └── Banking database creation, loading and business analysis queries        
+├── data/                                        # Excel Dataset & Cleaning Workbook
+│   └── Bank_Analytics_Project.xlsx
 │
-├── Dashboard/
-│      ├── excel_dashboard                                                                     # Excel Dashboard Files
-│      │         └── Bank_Analytics_Project.xlsx
-│      │                    └── Excel data, analysis sheets and dashboard-supporting outputs
-│      │
-│      ├── power_bi_dashboard_1                                                                # Power BI Dashboard Files
-│      │         └── Banking_Analytics_Dashboard.pbix
-│      │                    └── Main Power BI banking analytics dashboard
-│      │
-│      └── power_bi_dashboard_2
-│                 └── Debit_and_Credit Analysis Dashboard.pbix
-│                            └── Debit_and_credit analytics dashboard
+├── sql/                                         # SQL Business Analysis
+│   ├── bank_analysis.sql
+│   └── Debit_and_credit_analysis.sql
 │
-└── images/                                                                                    # Images
-        ├── Excel_Dashboard.png
-        └── PowerBI_Dashboard.png
+├── dashboard/                                   # Power BI Dashboard Files
+│   ├── Banking_Analytics_Dashboard.pbix
+│   └── Debit___Credit_Analysis_Dashboard.pbix
+│
+└── images/                                      # Images
+    ├── Excel_Dashboard.png
+    └── PowerBI_Dashboard.png
 ```
 
 ---
 
-## 🎯 Business Value
+## ▶️ How to Use
 
-This project demonstrates how raw banking data can be converted into a decision-support solution through a structured analytics workflow.
-
-The final solution helps stakeholders:
-
-- Monitor portfolio KPIs
-- Compare branch and state performance
-- Understand product and customer segments
-- Track disbursement trends
-- Identify default and delinquency patterns
-- Review verification gaps
-- Explore results interactively in Power BI
+1. Download the project files (Excel workbook, both SQL scripts, and both `.pbix` files).
+2. Open `Bank_Analytics_Project.xlsx` in Microsoft Excel to explore the cleaning steps, PivotTables, and Excel dashboards.
+3. Run `bank_analysis.sql` and `Debit_and_credit_analysis.sql` in MySQL against the `bank_analysis` database to reproduce all 30 business-question queries.
+4. Open `Banking_Analytics_Dashboard.pbix` in Power BI Desktop and use the slicers to filter both loan report pages.
+5. Open `Debit___Credit_Analysis_Dashboard.pbix` in Power BI Desktop to explore the Overview and Transactions pages.
 
 ---
 
-## 📌 Project Highlights
+## 👨‍💻 Author & Contact
 
-**Dataset:** 65,535 loan records  
-**Main analytical sheet:** 56 columns  
-**Total Funded Amount:** ₹732.70M  
-**Total Collection:** ₹814.90M  
-**Total Interest:** ₹155.29M  
+Dhammadeep Gajbhiye
+Data Analyst
+- Email: dhammdeepgajbhiye32@gamil.com
+- LinkedIn: (https://linkedin.com/in/dhammadeep-gajbhiye-57b38b16a/)
+- GitHub: (https://github.com/dhammdeepgajbhiye32)
 
-### Skills demonstrated
 
-`Excel` · `SQL` · `MySQL` · `Power BI` · `Data Cleaning` · `Data Analysis` · `KPI Reporting` · `Business Intelligence` · `Data Visualization`
+⭐ If you like this project
 
----
-
-## 👨‍💻 Portfolio Positioning
-
-This project represents a complete **Data Analyst workflow** rather than a dashboard-only exercise:
-
-> **Clean the data → Explore the data → Translate business questions into SQL → Build interactive Power BI reporting → Communicate business insights**
-
+Give it a ⭐ on GitHub and share your feedback.
