@@ -117,14 +117,14 @@ This project builds a reusable, three-tool analysis pipeline so stakeholders can
 ![Excel Dashboard 1](Images/excel_dashboards_images/Excel_Dashboard_Credit_Dashboad.png)
 
 ### Power BI Dashboard
-![Power BI Dashboard](images/power_bi_dashboards_images/01_Loan_Protfolio_Performance_Dashboard.png)
+![Power BI Dashboard](Images/power_bi_dashboards_images/01_Loan_Protfolio_Performance_Dashboard.png)
 - Three-page report combining **KPI cards, loan portfolio performance charts, banking operations breakdowns, and a debit/credit transaction view** for drill-down analysis.
 
-![Power BI Dashboard](images/power_bi_dashboards_images/02_Customer_Loan_&_Banking_Operation_Dashboard.png)
+![Power BI Dashboard](Images/power_bi_dashboards_images/02_Customer_Loan_&_Banking_Operation_Dashboard.png)
 
-![Power BI Dashboard](images/power_bi_dashboards_images/Debit_&_Credit_Card_Analysis_Dashboard.png)
+![Power BI Dashboard](Images/power_bi_dashboards_images/Debit_&_Credit_Card_Analysis_Dashboard.png)
 
-![Power BI Dashboard](images/power_bi_dashboards_images/Debit_&_Credit_Card_Analysis_Dashboard_2.png)
+![Power BI Dashboard](Images/power_bi_dashboards_images/Debit_&_Credit_Card_Analysis_Dashboard_2.png)
 
 ---
 
