@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bank Analytics — End-to-End Data Workflow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0F2038;
+    --navy2:#1B3A63;
+    --accent:#2E8B74;
+    --accent2:#5FC2A5;
+    --gold:#C9963B;
+    --paper:#F6F7F5;
+    --ink:#16202B;
+    --muted:#657080;
+    --line:#DEE3E1;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{margin:0; font-family:'Manrope',sans-serif; background:var(--navy); color:var(--ink); overflow:hidden;}
+  #deck{position:relative; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center;}
+  .slide{
+    position:absolute; width:min(94vw,1280px); height:min(94vh,720px);
+    background:var(--paper); border-radius:14px;
+    box-shadow:0 40px 90px rgba(0,0,0,.45); overflow:hidden;
+    opacity:0; transform:translateY(24px) scale(.985); pointer-events:none;
+    transition:opacity .55s cubic-bezier(.22,.68,0,1), transform .55s cubic-bezier(.22,.68,0,1);
+  }
+  .slide.active{opacity:1; transform:translateY(0) scale(1); pointer-events:auto;}
+  .slide-inner{width:100%; height:100%; padding:56px 68px; display:flex; flex-direction:column;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.03em; color:var(--accent); margin:0 0 6px 0; opacity:0;}
+  h1.title{font-family:'Fraunces',serif; font-weight:700; font-size:40px; line-height:1.1; color:var(--navy2); margin:0 0 10px 0; opacity:0;}
+  h2.stitle{font-family:'Fraunces',serif; font-weight:600; font-size:29px; color:var(--navy2); margin:0 0 4px 0; opacity:0;}
+  .sub{font-size:15.5px; color:var(--muted); margin:0 0 22px 0; max-width:680px; line-height:1.5; opacity:0;}
+  .active .fade-in{animation:fadeUp .6s cubic-bezier(.22,.68,0,1) forwards;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
+  .d1{animation-delay:.05s!important;} .d2{animation-delay:.15s!important;} .d3{animation-delay:.25s!important;}
+  .d4{animation-delay:.35s!important;} .d5{animation-delay:.45s!important;} .d6{animation-delay:.55s!important;}
+  .d7{animation-delay:.65s!important;} .d8{animation-delay:.75s!important;}
+
+  .nav{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:14px; z-index:50; font-family:'IBM Plex Mono',monospace; color:#C9D3DE; font-size:12px;}
+  .nav button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s ease, transform .15s ease;}
+  .nav button:hover{background:rgba(255,255,255,.2);}
+  .nav button:active{transform:scale(.92);}
+  .dots{display:flex;gap:6px;margin:0 4px; max-width:340px; flex-wrap:wrap; justify-content:center;}
+  .dot{width:6.5px;height:6.5px;border-radius:50%;background:rgba(255,255,255,.28);cursor:pointer;transition:background .2s ease, transform .2s ease;}
+  .dot.on{background:var(--accent2); transform:scale(1.4);}
+  .progress-track{position:fixed; top:0; left:0; height:3px; width:100%; background:rgba(255,255,255,.08); z-index:50;}
+  .progress-bar{height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); width:0%; transition:width .5s cubic-bezier(.22,.68,0,1);}
+  .pagenum{position:absolute; bottom:22px; right:36px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--muted);}
+  .brandmark{position:absolute; bottom:22px; left:36px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--muted); letter-spacing:.03em;}
+
+  /* Title */
+  .s-title .slide-inner{justify-content:center; background:radial-gradient(circle at 85% 15%, rgba(46,139,116,.14), transparent 45%), radial-gradient(circle at 10% 90%, rgba(27,58,99,.12), transparent 40%);}
+  .s-title .mega{font-family:'Fraunces',serif; font-weight:700; font-size:52px; line-height:1.06; color:var(--navy2); max-width:840px; opacity:0;}
+  .s-title .flowline{display:flex; gap:10px; align-items:center; margin-top:30px; font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--muted); flex-wrap:wrap; opacity:0;}
+  .flowline b{color:var(--navy2); font-weight:600;}
+  .flowline .arrow{color:var(--accent2); font-size:15px;}
+  .meta-line{margin-top:38px; display:flex; gap:32px; opacity:0;}
+  .meta-item .k{font-size:10.5px; color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+  .meta-item .v{font-size:15px; color:var(--ink); font-weight:600; margin-top:3px;}
+
+  /* Flow steps */
+  .flow-grid{display:flex; flex-direction:column; gap:10px; margin-top:6px;}
+  .flow-step{display:flex; align-items:center; gap:20px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:15px 22px; opacity:0; transform:translateX(-16px);}
+  .active .flow-step{animation:slideIn .5s cubic-bezier(.22,.68,0,1) forwards;}
+  @keyframes slideIn{to{opacity:1; transform:translateX(0);}}
+  .flow-num{width:36px;height:36px;flex:none;border-radius:50%;background:var(--navy2);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14.5px;}
+  .flow-step h3{margin:0 0 3px 0; font-size:15.5px; color:var(--navy2); font-weight:700;}
+  .flow-step p{margin:0; font-size:12.8px; color:var(--muted); line-height:1.4;}
+
+  /* Cols / cards */
+  .cols{display:flex; gap:30px; flex:1; min-height:0;}
+  .col{flex:1; min-width:0; display:flex; flex-direction:column;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:9px; opacity:0; transform:translateY(10px);}
+  .active .card{animation:fadeUp .45s cubic-bezier(.22,.68,0,1) forwards;}
+  .card h4{margin:0 0 4px 0; font-size:13.8px; color:var(--navy2); font-weight:700;}
+  .card p{margin:0; font-size:12.3px; color:var(--muted); line-height:1.45;}
+  ul.tick{list-style:none;margin:0;padding:0;}
+  ul.tick li{position:relative;padding-left:19px;margin-bottom:8px;font-size:12.8px;color:var(--ink);line-height:1.45;}
+  ul.tick li::before{content:"";position:absolute;left:0;top:6px;width:7px;height:7px;border-radius:2px;background:var(--accent2);}
+
+  /* Q-grid for SQL */
+  .qgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:6px;}
+  .qcard{background:var(--card); border:1px solid var(--line); border-radius:9px; padding:11px 13px; opacity:0; transform:scale(.92);}
+  .active .qcard{animation:pop .45s cubic-bezier(.22,.68,0,1) forwards;}
+  @keyframes pop{to{opacity:1; transform:scale(1);}}
+  .qcard .qn{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--accent); font-weight:600;}
+  .qcard p{margin:4px 0 0 0; font-size:12px; color:var(--ink); line-height:1.35;}
+  .codebox{margin-top:14px; background:var(--navy); border-radius:9px; padding:14px 18px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#CFE7DC; line-height:1.6; opacity:0;}
+  .codebox .cm{color:#6E9C8C;} .codebox .kw{color:#7FD6B4;}
+
+  /* Viz grid for Power BI */
+  .viz-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:8px;}
+  .viz-chip{background:var(--card); border:1px solid var(--line); border-radius:9px; padding:12px 10px; text-align:center; opacity:0; transform:translateY(10px);}
+  .active .viz-chip{animation:fadeUp .45s cubic-bezier(.22,.68,0,1) forwards;}
+  .viz-chip .icon{font-size:20px; margin-bottom:5px;}
+  .viz-chip .lbl{font-size:11.8px; font-weight:700; color:var(--navy2);}
+  .platform-tag{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10.5px; background:var(--navy2); color:#fff; padding:3px 10px; border-radius:20px; margin-bottom:6px;}
+
+  /* Stats */
+  .stat-row{display:flex; gap:16px; margin:12px 0 18px 0;}
+  .stat{flex:1; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 15px; opacity:0; transform:translateY(14px);}
+  .active .stat{animation:fadeUp .5s cubic-bezier(.22,.68,0,1) forwards;}
+  .stat .num{font-family:'Fraunces',serif; font-weight:700; font-size:28px; color:var(--navy2);}
+  .stat .lbl{font-size:11.6px; color:var(--muted); margin-top:4px; line-height:1.35;}
+
+  table.tools{width:100%; border-collapse:collapse; margin-top:8px;}
+  table.tools th{text-align:left; font-size:11.5px; font-family:'IBM Plex Mono',monospace; color:#fff; background:var(--navy2); padding:9px 13px;}
+  table.tools td{padding:10px 13px; font-size:12.5px; border-bottom:1px solid var(--line); color:var(--ink);}
+  table.tools tr:nth-child(even) td{background:#EDF1EF;}
+  table.tools tr{opacity:0; transform:translateY(8px);}
+  .active table.tools tr{animation:fadeUp .4s ease forwards;}
+
+  .s-close .slide-inner{justify-content:center; align-items:flex-start; background:linear-gradient(135deg, var(--navy) 0%, var(--navy2) 60%, #2b4f74 100%);}
+  .s-close h1{color:#fff;} .s-close .sub{color:#C9D3DE;}
+  .links{display:flex; gap:12px; margin-top:26px; flex-wrap:wrap; opacity:0;}
+  .links span{font-family:'IBM Plex Mono',monospace; font-size:11.8px; color:#fff; border:1px solid rgba(255,255,255,.3); padding:7px 15px; border-radius:20px;}
+
+  @media (max-width:720px){
+    .slide-inner{padding:30px 22px;}
+    h1.title, .s-title .mega{font-size:26px;}
+    .cols{flex-direction:column;}
+    .qgrid{grid-template-columns:1fr 1fr;}
+    .viz-grid{grid-template-columns:1fr 1fr;}
+    .stat-row{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+<div id="deck"></div>
+<div class="nav">
+  <button id="prevBtn" aria-label="Previous slide">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <button id="nextBtn" aria-label="Next slide">&#8594;</button>
+</div>
+
+<script>
+const total = 12;
+const deck = document.getElementById('deck');
+
+function slideHTML(i){
+switch(i){
+
+case 0: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">PROJECT WALKTHROUGH</p>
+  <h1 class="mega fade-in d2">Bank Analytics: an end-to-end<br>data workflow</h1>
+  <div class="flowline fade-in d3">
+    <b>Excel</b><span class="arrow">&#8594;</span><b>SQL</b><span class="arrow">&#8594;</span><b>Power BI</b>
+  </div>
+  <div class="meta-line fade-in d4">
+    <div class="meta-item"><div class="k">PREPARED BY</div><div class="v">Dhammadeep</div></div>
+    <div class="meta-item"><div class="k">DOMAIN</div><div class="v">Retail Banking &amp; Digital Transactions</div></div>
+    <div class="meta-item"><div class="k">SCOPE</div><div class="v">65,535 loan accounts · 100,000 transactions</div></div>
+  </div>
+</div>`;
+
+case 1: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">PROJECT OVERVIEW</p>
+  <h2 class="stitle fade-in d2">Two datasets, one analytics workflow</h2>
+  <p class="sub fade-in d3">The project runs two parallel analyses through the same pipeline — a loan portfolio dataset and a digital debit/credit transactions dataset — so lending risk and day-to-day banking operations can be monitored side by side.</p>
+  <div class="cols">
+    <div class="col">
+      <div class="card d4"><h4>Track 1 — Loan Portfolio</h4><p>65,535 loan accounts across branches, states, religions, and product categories, with disbursement, repayment, delinquency, and default detail.</p></div>
+    </div>
+    <div class="col">
+      <div class="card d5"><h4>Track 2 — Debit &amp; Credit Transactions</h4><p>100,000 customer transactions across branches and banks, covering transaction type, method, currency, and running balances.</p></div>
+    </div>
+  </div>
+  <p class="sub fade-in d6" style="margin-top:4px;">Goal: quantify credit risk (default/delinquency), branch and regional performance, and transaction health — then deliver it as interactive dashboards.</p>
+</div>`;
+
+case 2: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">THE PIPELINE</p>
+  <h2 class="stitle fade-in d2">Three stages, run twice</h2>
+  <p class="sub fade-in d3">Both the loan data and the transaction data move through the same repeatable pipeline.</p>
+  <div class="flow-grid">
+    <div class="flow-step" style="animation-delay:.15s"><div class="flow-num">1</div><div><h3>Data Cleaning &amp; Preparation — Excel</h3><p>Raw CSV exports validated and structured into a 24-sheet workbook with KPI, slicer, and chart layers.</p></div></div>
+    <div class="flow-step" style="animation-delay:.35s"><div class="flow-num">2</div><div><h3>Business Analysis — SQL</h3><p>30 business questions answered across two MySQL scripts using joins, window functions, and CASE logic.</p></div></div>
+    <div class="flow-step" style="animation-delay:.55s"><div class="flow-num">3</div><div><h3>Dashboard Build — Power BI</h3><p>Findings rebuilt as three interactive Power BI report pages across two .pbix files.</p></div></div>
+  </div>
+</div>`;
+
+case 3: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">DATA SOURCES</p>
+  <h2 class="stitle fade-in d2">What's inside the raw data</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card d3"><h4>Bank_Analytics.csv → bank_db</h4><p>48 fields per loan: demographics (age, caste, religion), geography (state, city, branch), loan terms (amount, funded amount, interest rate, term, grade), and status flags (delinquent, default, verification).</p></div>
+      <div class="card d4"><h4>65,535 rows</h4><p>One row per loan account, loaded via MySQL <code>LOAD DATA LOCAL INFILE</code>.</p></div>
+    </div>
+    <div class="col">
+      <div class="card d5"><h4>Debit_and_Credit_Dataset.csv → debit_and_credit_db</h4><p>12 fields per transaction: customer, account number, transaction date/type/amount, running balance, branch, method, currency, and bank name.</p></div>
+      <div class="card d6"><h4>100,000 rows</h4><p>One row per transaction, date-parsed from <code>DD-MM-YYYY</code> on load.</p></div>
+    </div>
+  </div>
+</div>`;
+
+case 4: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">PHASE 1</p>
+  <h2 class="stitle fade-in d2">Cleaning &amp; preparation in Excel</h2>
+  <p class="sub fade-in d3">A single 24-sheet workbook (Bank_Analytics_Project.xlsx) keeps both tracks organized end to end.</p>
+  <div class="cols">
+    <div class="col">
+      <div class="card d4"><h4>Loan track sheets</h4><p>Raw loan data plus dedicated pivot sheets: Branch-wise Performance, State-wise Loan, Religion-wise Loan, Product Group-wise Loan, Disbursement Trend, Grade-wise Loan, Default/Delinquent rates, Age Group, Verification Status, Loan Maturity.</p></div>
+      <div class="card d5"><h4>Bank Analytics Dashboard 1 &amp; 2</h4><p>Two consolidated Excel dashboard canvases combining KPI cards, PivotCharts, and slicers.</p></div>
+    </div>
+    <div class="col">
+      <div class="card d6"><h4>Transaction track sheets</h4><p>Debit &amp; Credit Dataset, KPIs, Charts, and Slicers sheets feeding a dedicated Debit &amp; Credit Dashboard.</p></div>
+      <div class="card d7"><h4>Shared conventions</h4><p>Every metric is built as a PivotTable first, then charted — keeping the Excel layer, SQL layer, and Power BI layer numerically consistent.</p></div>
+    </div>
+  </div>
+</div>`;
+
+case 5: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">PHASE 2 · TRACK 1</p>
+  <h2 class="stitle fade-in d2">SQL business analysis — Loan Portfolio</h2>
+  <p class="sub fade-in d3">18 business questions answered in MySQL against <code>bank_db</code>.</p>
+  <div class="qgrid">
+    <div class="qcard" style="animation-delay:.08s"><div class="qn">Q1–5</div><p>Total loan, funded, collection &amp; interest amounts</p></div>
+    <div class="qcard" style="animation-delay:.12s"><div class="qn">Q6</div><p>Branch-wise interest, fees &amp; revenue</p></div>
+    <div class="qcard" style="animation-delay:.16s"><div class="qn">Q7–9</div><p>State, religion &amp; product-group breakdowns</p></div>
+    <div class="qcard" style="animation-delay:.20s"><div class="qn">Q10</div><p>Month-over-month disbursement trend</p></div>
+    <div class="qcard" style="animation-delay:.24s"><div class="qn">Q11–13</div><p>Grade, default &amp; delinquent client counts</p></div>
+    <div class="qcard" style="animation-delay:.28s"><div class="qn">Q14–15</div><p>Delinquency &amp; default rate percentages</p></div>
+    <div class="qcard" style="animation-delay:.32s"><div class="qn">Q16</div><p>Loan status breakdown</p></div>
+    <div class="qcard" style="animation-delay:.36s"><div class="qn">Q17</div><p>Age-group segmentation</p></div>
+    <div class="qcard" style="animation-delay:.40s"><div class="qn">Q18</div><p>Unverified loan accounts</p></div>
+  </div>
+  <div class="codebox fade-in d8">
+<span class="kw">WITH</span> monthly_disbursement <span class="kw">AS</span> (
+&nbsp;&nbsp;<span class="kw">SELECT</span> YEAR(disbursement_date), MONTH(disbursement_date), SUM(loan_amount)
+&nbsp;&nbsp;<span class="kw">FROM</span> bank_db <span class="kw">GROUP BY</span> 1,2)
+<span class="kw">SELECT</span> *, <span class="kw">LEAD</span>(current_amount) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> year, month_number) <span class="cm">-- Q10: MoM trend</span>
+  </div>
+</div>`;
+
+case 6: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">PHASE 2 · TRACK 2</p>
+  <h2 class="stitle fade-in d2">SQL business analysis — Debit &amp; Credit</h2>
+  <p class="sub fade-in d3">12 business questions answered in MySQL against <code>debit_and_credit_db</code>.</p>
+  <div class="qgrid">
+    <div class="qcard" style="animation-delay:.08s"><div class="qn">Q1–2</div><p>Total credit &amp; debit amounts</p></div>
+    <div class="qcard" style="animation-delay:.12s"><div class="qn">Q3–4</div><p>Credit-to-debit ratio &amp; net transaction amount</p></div>
+    <div class="qcard" style="animation-delay:.16s"><div class="qn">Q5</div><p>Account activity ratio</p></div>
+    <div class="qcard" style="animation-delay:.20s"><div class="qn">Q6</div><p>Transactions by month</p></div>
+    <div class="qcard" style="animation-delay:.24s"><div class="qn">Q7–9</div><p>Amount by branch, bank &amp; method</p></div>
+    <div class="qcard" style="animation-delay:.28s"><div class="qn">Q10</div><p>Branch-wise month-over-month growth</p></div>
+    <div class="qcard" style="animation-delay:.32s"><div class="qn">Q11–12</div><p>High-risk / suspicious transaction flags</p></div>
+  </div>
+  <div class="codebox fade-in d8">
+<span class="kw">CASE</span>
+&nbsp;&nbsp;<span class="kw">WHEN</span> amount > 4000 <span class="kw">THEN</span> 'High Risk'
+&nbsp;&nbsp;<span class="kw">WHEN</span> amount > 2000 <span class="kw">THEN</span> 'Low Risk'
+&nbsp;&nbsp;<span class="kw">ELSE</span> 'Normal' <span class="kw">END AS</span> risk_flag <span class="cm">-- Q11: risk flagging</span>
+  </div>
+</div>`;
+
+case 7: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">PHASE 3 · DASHBOARD 1</p>
+  <h2 class="stitle fade-in d2">Power BI — Loan Portfolio Performance</h2>
+  <p class="sub fade-in d3">Banking_Analytics_Dashboard.pbix, page 1 — the headline lending view.</p>
+  <div><span class="platform-tag fade-in d4">5 KPI CARDS + 6 SLICERS</span></div>
+  <div class="viz-grid">
+    <div class="viz-chip" style="animation-delay:.10s"><div class="icon">▤</div><div class="lbl">Clustered column</div></div>
+    <div class="viz-chip" style="animation-delay:.14s"><div class="icon">▮</div><div class="lbl">Column chart</div></div>
+    <div class="viz-chip" style="animation-delay:.18s"><div class="icon">◔</div><div class="lbl">Pie chart</div></div>
+    <div class="viz-chip" style="animation-delay:.22s"><div class="icon">☰</div><div class="lbl">Line + column combo</div></div>
+    <div class="viz-chip" style="animation-delay:.26s"><div class="icon">◍</div><div class="lbl">Donut chart</div></div>
+    <div class="viz-chip" style="animation-delay:.30s"><div class="icon">▾</div><div class="lbl">6 slicers</div></div>
+    <div class="viz-chip" style="animation-delay:.34s"><div class="icon">▦</div><div class="lbl">KPI cards ×5</div></div>
+    <div class="viz-chip" style="animation-delay:.38s"><div class="icon">⛶</div><div class="lbl">Nav action buttons</div></div>
+  </div>
+  <p class="sub fade-in d8" style="margin-top:14px;">Covers total funded amount, loan count, collections, and interest at a glance, with branch and product breakdowns one click away.</p>
+</div>`;
+
+case 8: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">PHASE 3 · DASHBOARD 2</p>
+  <h2 class="stitle fade-in d2">Power BI — Customer Loan &amp; Banking Operations</h2>
+  <p class="sub fade-in d3">Banking_Analytics_Dashboard.pbix, page 2 — the operational deep-dive view.</p>
+  <div><span class="platform-tag fade-in d4">6 SLICERS FOR CROSS-FILTERING</span></div>
+  <div class="viz-grid">
+    <div class="viz-chip" style="animation-delay:.10s"><div class="icon">▮</div><div class="lbl">Column chart</div></div>
+    <div class="viz-chip" style="animation-delay:.14s"><div class="icon">▬</div><div class="lbl">Bar chart</div></div>
+    <div class="viz-chip" style="animation-delay:.18s"><div class="icon">◍</div><div class="lbl">Donut chart</div></div>
+    <div class="viz-chip" style="animation-delay:.22s"><div class="icon">◔</div><div class="lbl">Pie chart</div></div>
+    <div class="viz-chip" style="animation-delay:.26s"><div class="icon">▥</div><div class="lbl">Treemap</div></div>
+    <div class="viz-chip" style="animation-delay:.30s"><div class="icon">▤</div><div class="lbl">Clustered column</div></div>
+  </div>
+  <p class="sub fade-in d8" style="margin-top:14px;">Surfaces age-group, verification-status, grade, and status-wise loan distributions for underwriting and operations teams.</p>
+</div>`;
+
+case 9: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">PHASE 3 · TRANSACTIONS</p>
+  <h2 class="stitle fade-in d2">Power BI — Debit &amp; Credit Dashboard</h2>
+  <p class="sub fade-in d3">Debit___Credit_Analysis_Dashboard.pbix — two pages: Overview and Transactions.</p>
+  <div class="cols">
+    <div class="col">
+      <div class="card d4"><h4>Overview page</h4><p>4 KPI cards, line chart, column chart, bar chart, donut chart, and 4 slicers — the daily transaction health snapshot.</p></div>
+    </div>
+    <div class="col">
+      <div class="card d5"><h4>Transactions page</h4><p>A drill-down pivot table, line + column combo chart, bar chart, pie chart, and 4 slicers for row-level investigation.</p></div>
+    </div>
+  </div>
+  <p class="sub fade-in d6" style="margin-top:6px;">Together they track credit vs. debit volume, branch/bank distribution, and transaction method mix across 100,000 transactions.</p>
+</div>`;
+
+case 10: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1">KEY INSIGHTS</p>
+  <h2 class="stitle fade-in d2">What the numbers say</h2>
+  <div class="stat-row">
+    <div class="stat" style="animation-delay:.15s"><div class="num">1.56%</div><div class="lbl">default rate — 1,020 of 65,535 loan accounts</div></div>
+    <div class="stat" style="animation-delay:.25s"><div class="num">10.84%</div><div class="lbl">delinquency rate across the loan portfolio</div></div>
+    <div class="stat" style="animation-delay:.35s"><div class="num">1.002</div><div class="lbl">credit-to-debit ratio — transactions are nearly balanced</div></div>
+  </div>
+  <ul class="tick fade-in d5">
+    <li>Uttar Pradesh leads all states at ₹135.4M in loan value, with Mathura the top-revenue branch at ₹26.6M.</li>
+    <li>Borrowers aged 26–45 make up the majority of the portfolio (~68% of all loans), the core segment for retention and risk monitoring.</li>
+    <li>Roughly 65% of loan accounts are "Not Available" or "Not Verified" on verification status — a meaningful documentation gap for underwriting.</li>
+    <li>Digital transactions show a small net surplus of ₹318K on ₹254.9M in total flow — credit and debit volumes are essentially in balance.</li>
+  </ul>
+</div>`;
+
+case 11: return `
+<div class="slide-inner">
+  <p class="eyebrow fade-in d1" style="color:#9FE0C8;">END TO END</p>
+  <h1 class="title fade-in d2">One pipeline, two datasets, three dashboards.</h1>
+  <p class="sub fade-in d3">Excel, SQL, and Power BI all reconcile to the same headline numbers across both the loan portfolio and transaction datasets — proof the pipeline holds up from raw CSV to executive dashboard.</p>
+  <div class="links fade-in d4">
+    <span>Bank_Analytics_Project.xlsx</span>
+    <span>bank_analysis.sql</span>
+    <span>Debit_and_credit_analysis.sql</span>
+    <span>Banking_Analytics_Dashboard.pbix</span>
+    <span>Debit___Credit_Analysis_Dashboard.pbix</span>
+  </div>
+</div>`;
+}
+}
+
+for(let i=0;i<total;i++){
+  const div = document.createElement('div');
+  div.className = 'slide';
+  div.id = 'slide-'+i;
+  div.innerHTML = slideHTML(i) + `<div class="brandmark">BANK ANALYTICS &middot; END-TO-END WORKFLOW</div><div class="pagenum">${String(i+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}</div>`;
+  deck.appendChild(div);
+}
+
+const dotsWrap = document.getElementById('dots');
+for(let i=0;i<total;i++){
+  const d = document.createElement('div');
+  d.className = 'dot';
+  d.addEventListener('click', () => go(i));
+  dotsWrap.appendChild(d);
+}
+
+let current = 0;
+function render(){
+  document.querySelectorAll('.slide').forEach((el,i)=>el.classList.toggle('active', i===current));
+  document.querySelectorAll('.dot').forEach((el,i)=>el.classList.toggle('on', i===current));
+  document.getElementById('progressBar').style.width = ((current+1)/total*100)+'%';
+  document.getElementById('prevBtn').style.visibility = current===0 ? 'hidden':'visible';
+  document.getElementById('nextBtn').style.visibility = current===total-1 ? 'hidden':'visible';
+}
+function go(i){ current = Math.max(0, Math.min(total-1, i)); render(); }
+document.getElementById('prevBtn').addEventListener('click', ()=>go(current-1));
+document.getElementById('nextBtn').addEventListener('click', ()=>go(current+1));
+window.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' ') go(current+1);
+  if(e.key==='ArrowLeft') go(current-1);
+});
+let touchX=null;
+deck.addEventListener('touchstart', e=>touchX=e.touches[0].clientX);
+deck.addEventListener('touchend', e=>{
+  if(touchX===null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if(dx>50) go(current-1);
+  if(dx<-50) go(current+1);
+  touchX=null;
+});
+render();
+</script>
+</body>
+</html>
