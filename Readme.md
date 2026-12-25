@@ -1,4 +1,4 @@
-# 🏦 Bank Analytics Dashboard - Excel | SQL | Power BI
+# 🏦 Banking & Financial Analytics Dashboard | Excel | SQL | Power BI | Tableau
 
 ## 📌 Project Overview
 
